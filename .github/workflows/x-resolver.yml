@@ -1,0 +1,42 @@
+name: Sol Calls — X Resolver
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sol-calls-x-resolver
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'agents/package.json'
+
+      - name: Install resolver dependencies
+        run: npm install
+        working-directory: agents
+
+      - name: Run Sol Calls X Resolver
+        run: node x-resolver.js
+        working-directory: agents
+        env:
+          RESOLVER_PRIVATE_KEY:      ${{ secrets.RESOLVER_PRIVATE_KEY }}
+          SUPABASE_URL:              ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_SECRET_KEY:       ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SOLANA_RPC_URL:            ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_EXPLORER_CLUSTER:   ${{ secrets.SOLANA_EXPLORER_CLUSTER }}
+          SOL_CALLS_PROGRAM_ID:      ${{ secrets.SOL_CALLS_PROGRAM_ID }}

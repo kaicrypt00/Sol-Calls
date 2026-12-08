@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.vercel/
+supabase/.temp/
+*.pem
+*.key
+*-keypair.json
+.DS_Store
+*.log

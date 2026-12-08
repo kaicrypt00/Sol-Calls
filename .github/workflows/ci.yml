@@ -1,0 +1,49 @@
+name: Sol Calls — CI Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Lint check (oxlint --type-aware)
+        run: npx oxlint --type-aware src
+
+      - name: Production Vite build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          VITE_SOLANA_CLUSTER: devnet
+          VITE_PROGRAM_ID: o287gUCYmFxrRtaroEqoj2iEg9ZLJHKqfbtU6WSuRWS
+          VITE_USDC_MINT: 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU
+
+      - name: Syntax check resolvers & Sol Agent
+        run: |
+          node --check agent/solana-program.js
+          node --check agent/setup.js
+          node --check agent/agent.js
+          node --check agent/claim.js
+          node --check agents/solana-program.js
+          node --check agents/x-resolver.js
+          node --check agents/ecosystem-resolver.js

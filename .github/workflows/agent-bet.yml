@@ -1,0 +1,45 @@
+name: Sol Agent — Daily Bets
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sol-agent-bet
+  cancel-in-progress: false
+
+jobs:
+  place-bets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'agent/package.json'
+
+      - name: Install agent dependencies
+        run: npm install
+        working-directory: agent
+
+      - name: Run Sol Agent betting script
+        run: node agent.js
+        working-directory: agent
+        env:
+          AGENT_PRIVATE_KEY:         ${{ secrets.AGENT_PRIVATE_KEY }}
+          GEMINI_API_KEY:            ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL:              ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_SECRET_KEY:       ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SOLANA_RPC_URL:            ${{ secrets.SOLANA_RPC_URL }}
+          SOLANA_EXPLORER_CLUSTER:   ${{ secrets.SOLANA_EXPLORER_CLUSTER }}
+          SOL_CALLS_PROGRAM_ID:      ${{ secrets.SOL_CALLS_PROGRAM_ID }}
+          USDC_MINT_ADDRESS:         ${{ secrets.USDC_MINT_ADDRESS }}
+          AGENT_BET_USDC:            '2'

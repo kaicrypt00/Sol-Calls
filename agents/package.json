@@ -1,0 +1,9 @@
+{
+  "name": "sol-calls-agents",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@solana/kit": "^8.6.0",
+    "@supabase/supabase-js": "^2.118.0"
+  }
+}
